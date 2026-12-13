@@ -39,6 +39,13 @@
   .demobar__nav .short { display: inline; }
   .demobar__nav a { padding: 6px 10px; }
 }
+@media (max-width: 1100px) { .demobar__brand em { display: none; } }
+@media (max-width: 460px) {
+  .demobar { gap: 8px; }
+  .demobar__brand { display: none; }
+  .demobar { grid-template-columns: 1fr auto; }
+  .demobar__nav { justify-self: start; }
+}
 @media (max-width: 420px) {
   .demobar__custom span { display: none; }
   .demobar__custom { width: 36px; padding: 0; justify-content: center; }

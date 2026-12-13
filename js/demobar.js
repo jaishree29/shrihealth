@@ -15,6 +15,7 @@ const PAGES = [
   { href: 'index.html', id: 'app', label: 'Patient app', short: 'App' },
   { href: 'website.html', id: 'web', label: 'Website', short: 'Website' },
   { href: 'admin.html', id: 'admin', label: 'Admin panel', short: 'Admin' },
+  { href: 'nurse.html', id: 'nurse', label: 'Nurse portal', short: 'Nurse' },
   { href: 'brand.html', id: 'brand', label: 'Brand', short: 'Brand' },
 ];
 
@@ -43,7 +44,7 @@ export function mountDemoBar(current) {
     <div class="custom__scrim" data-close-custom></div>
     <aside class="custom__panel" role="dialog" aria-modal="true" aria-labelledby="custom-title">
       <div class="custom__head"><h2 id="custom-title">Customize the demo</h2><button type="button" class="custom__x" data-close-custom aria-label="Close">${icon('close')}</button></div>
-      <p class="custom__lead">Changes apply to the app, website and admin panel together, and are saved in this browser.</p>
+      <p class="custom__lead">Changes apply to the app, website, admin panel and nurse portal together, and are saved in this browser.</p>
       <h3>Font</h3>
       ${fontPicker()}
       <h3>Brand colour</h3>
