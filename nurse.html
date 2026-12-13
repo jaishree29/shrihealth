@@ -18,26 +18,25 @@
   <div class="nr-shell" data-shell>
     <section class="nr-list" aria-label="Visits">
       <header class="nr-head">
-        <div class="nr-head__me">
+        <div class="nr-me">
           <span class="nr-avatar">NJ</span>
-          <div><b>Sister Neha Joshi</b><small data-hosp-name>Lotus Heart Institute</small></div>
+          <div><b>Sister Neha Joshi</b><small>Nurse, Lotus Heart Institute</small></div>
           <label class="nr-duty" for="duty"><input id="duty" type="checkbox" checked data-duty><span></span><em data-duty-label>On duty</em></label>
         </div>
-        <h1 class="nr-head__title" data-date></h1>
-        <div class="nr-stats" data-stats></div>
-        <div class="nr-seg" role="tablist" aria-label="Day">
-          <button type="button" role="tab" class="is-on" data-day="0" aria-selected="true">Today</button>
-          <button type="button" role="tab" data-day="1" aria-selected="false">Tomorrow</button>
+        <div class="nr-day">
+          <div><h1 data-date>Today</h1><p data-sub></p></div>
+          <div class="nr-seg" role="tablist" aria-label="Day">
+            <button type="button" role="tab" class="is-on" data-day="0" aria-selected="true">Today</button>
+            <button type="button" role="tab" data-day="1" aria-selected="false">Tomorrow</button>
+          </div>
         </div>
+        <div class="nr-progress" data-stats></div>
       </header>
       <ol class="nr-route" data-route></ol>
     </section>
 
     <section class="nr-detail" aria-label="Visit details" data-detail>
-      <div class="nr-empty">
-        <img src="assets/emblem.png" alt="">
-        <p>Select a visit to see the patient, tasks and vitals form.</p>
-      </div>
+      <div class="nr-empty"><img src="assets/emblem.png" alt=""><p>Select a visit to see the patient, tasks and readings.</p></div>
     </section>
   </div>
   <div class="nr-toast" data-toast role="status"></div>

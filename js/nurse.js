@@ -36,6 +36,14 @@ const visits = [
     tasks: ['Check blood pressure, sitting and standing', 'Ask about headaches or dizziness'], last: 'BP 152/94, yesterday' }),
 ];
 
+// What to carry for each visit (shown before the visit starts)
+const KIT = {
+  v1: ['BP monitor', 'Glucometer and strips'], v2: ['BP monitor', 'Pulse oximeter', 'Portable 12-lead ECG'],
+  v3: ['Purple and yellow tubes', 'Cold box', 'Sharps container'], v4: ['Weighing scale', 'BP monitor', 'Purple and yellow tubes', 'Cold box'],
+  v5: ['Yellow tubes', 'Cold box', 'Sharps container'], v6: ['BP monitor'],
+};
+visits.forEach(v => (v.kit = KIT[v.id] || []));
+
 const FIELDS = [
   ['sys', 'Systolic', 'mmHg', 1], ['dia', 'Diastolic', 'mmHg', 1], ['pulse', 'Pulse', 'bpm', 1],
   ['spo2', 'SpO₂', '%', 1], ['temp', 'Temperature', '°C', 0.1], ['glu', 'Blood sugar', 'mg/dL', 1],
@@ -47,10 +55,14 @@ const $ = s => document.querySelector(s);
 const byId = id => visits.find(v => v.id === id);
 const first = n => n.split(' ')[0];
 const initials = n => n.split(' ').map(w => w[0]).join('').slice(0, 2);
-const time12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const hm = t => { const [h, m] = t.split(':').map(Number); return { t: `${h % 12 || 12}:${String(m).padStart(2, '0')}`, ap: h < 12 ? 'AM' : 'PM' }; };
+const time12 = t => { const x = hm(t); return `${x.t} ${x.ap}`; };
+const leaveBy = (t, km) => { const [h, m] = t.split(':').map(Number); const d = new Date(); d.setHours(h, m - Math.round(8 + km * 3.5)); return d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toUpperCase(); };
 const flag = (k, v) => v === '' || v == null || isNaN(v) ? null : v < LIMITS[k][0] ? 'low' : v > LIMITS[k][1] ? 'high' : 'ok';
 const STATUS = { scheduled: ['muted', 'Scheduled'], active: ['live', 'In progress'], done: ['ok', 'Completed'] };
 const pill = s => `<span class="nr-pill nr-pill--${STATUS[s][0]}">${STATUS[s][1]}</span>`;
+const STEPS = ['On the way', 'With patient', 'Readings', 'Completed'];
+const stepOf = v => v.status === 'done' ? 3 : v.status === 'scheduled' ? 0 : (v.draft?.sys && v.draft?.dia && v.draft?.pulse ? 2 : 1);
 let toastT;
 const toast = t => { const el = $('[data-toast]'); el.textContent = t; el.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('is-on'), 2600); };
 
@@ -59,122 +71,140 @@ function renderList() {
   const list = visits.filter(v => v.day === state.day);
   const done = list.filter(v => v.status === 'done').length;
   const next = list.find(v => v.status !== 'done');
-  $('[data-date]').textContent = new Date(Date.now() + state.day * 864e5).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('[data-date]').textContent = state.day ? 'Tomorrow' : 'Today';
+  $('[data-sub]').textContent = new Date(Date.now() + state.day * 864e5).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   $('[data-stats]').innerHTML = `
-    <div><b class="num">${list.length}</b><span>visits</span></div>
-    <div><b class="num">${done}</b><span>completed</span></div>
-    <div><b class="num">${list.reduce((s, v) => s + v.km, 0).toFixed(1)}</b><span>km route</span></div>`;
-  $('[data-route]').innerHTML = list.map(v => `
-    <li class="nr-stop nr-stop--${v.status} ${v === next ? 'is-next' : ''} ${state.open === v.id ? 'is-open' : ''}">
-      <span class="nr-stop__time num">${time12(v.time)}</span>
-      <span class="nr-stop__rail" aria-hidden="true"><i>${v.status === 'done' ? icon('check') : ''}</i></span>
-      <button class="nr-stop__card" data-open="${v.id}">
-        <span class="nr-stop__top">${v === next && v.status === 'scheduled' ? '<span class="nr-pill nr-pill--next">Next</span>' : pill(v.status)}<span class="nr-stop__km num">${v.km} km</span></span>
-        <b>${v.name}</b>
-        <span class="nr-stop__type">${v.type}</span>
-        <span class="nr-stop__addr">${icon('pin')}${v.address.split(',').slice(-2).join(',').trim()}</span>
-        ${v.allergies.length ? `<span class="nr-stop__allergy">${icon('alert')}Allergy: ${v.allergies.join(', ')}</span>` : ''}
+    <div class="nr-meter"><i style="width:${list.length ? (done / list.length) * 100 : 0}%"></i></div>
+    <p><b class="num">${done} of ${list.length}</b> visits done, <b class="num">${list.reduce((s, v) => s + v.km, 0).toFixed(1)} km</b> route</p>`;
+  $('[data-route]').innerHTML = list.map(v => {
+    const x = hm(v.time), isNext = v === next;
+    return `<li class="nr-stop nr-stop--${v.status} ${isNext ? 'is-next' : ''} ${state.open === v.id ? 'is-open' : ''}">
+      <button class="nr-stop__btn" data-open="${v.id}">
+        <span class="nr-stop__time num"><b>${x.t}</b><small>${x.ap}</small></span>
+        <span class="nr-stop__body">
+          <span class="nr-stop__name">${v.name}${v.status === 'done' ? icon('check') : ''}</span>
+          <span class="nr-stop__type">${v.type}</span>
+          <span class="nr-stop__meta"><span>${v.address.split(',').slice(-2, -1)[0].trim()}</span><span>${v.km} km</span>${v.allergies.length ? `<span class="nr-stop__allergy">Allergy</span>` : ''}</span>
+          ${isNext && v.status === 'scheduled' && !state.day ? `<span class="nr-stop__leave">${icon('clock')}Leave by ${leaveBy(v.time, v.km)}</span>` : ''}
+          ${v.status === 'active' ? `<span class="nr-stop__leave nr-stop__leave--live">${icon('pulse')}Visit in progress</span>` : ''}
+        </span>
       </button>
-    </li>`).join('');
+    </li>`;
+  }).join('');
 }
 
 /* ---------------- Visit detail ---------------- */
 function renderDetail() {
   const v = byId(state.open), box = $('[data-detail]');
   if (!v) return;
-  const tasksDone = v.tasks.filter((_, i) => v.done.has(i)).length;
+  const x = hm(v.time), step = stepOf(v);
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}`;
   box.innerHTML = `
-    <header class="nr-dhead">
-      <button class="nr-back" data-back>${icon('chevL')}<span>Route</span></button>
-      <span class="nr-dhead__time num">${time12(v.time)}, ${v.mins} min</span>
-    </header>
-    <div class="nr-dbody">
-      <section class="nr-patient">
-        <span class="nr-avatar nr-avatar--lg">${initials(v.name)}</span>
-        <div><h2>${v.name}</h2><p>${v.age} years, ${v.sex === 'F' ? 'female' : 'male'}. ${v.type}.</p></div>
-        ${pill(v.status)}
-      </section>
-      ${v.allergies.length ? `<div class="nr-allergy">${icon('alert')}<div><b>Allergic to ${v.allergies.join(', ')}</b><span>Check before giving or handling any medicine.</span></div></div>` : ''}
+    <article class="nv">
+      <header class="nv-hero">
+        <div class="nv-hero__bar"><button class="nr-back" data-back>${icon('chevL')}<span>Route</span></button>${pill(v.status)}</div>
+        <div class="nv-hero__main">
+          <div class="nv-when num"><b>${x.t}</b><span>${x.ap}, ${v.mins} min</span></div>
+          <div class="nv-who">
+            <h2>${v.name}</h2>
+            <p>${v.age}, ${v.sex === 'F' ? 'female' : 'male'} <i></i> ${v.type} <i></i> ${v.km} km</p>
+          </div>
+          <div class="nv-quick">
+            <button class="nv-round" data-act="call" aria-label="Call ${v.name}">${icon('phone')}<span>Call</span></button>
+            <a class="nv-round" href="${maps}" target="_blank" rel="noopener" aria-label="Directions">${icon('pin')}<span>Directions</span></a>
+            <button class="nv-round" data-act="manager" aria-label="Message ${manager.name}">${icon('message')}<span>Message</span></button>
+          </div>
+        </div>
+        <p class="nv-reason">${v.reason}</p>
+        <div class="nv-flags">
+          ${v.allergies.length ? `<span class="nv-flag nv-flag--red">${icon('alert')}Allergic to ${v.allergies.join(', ')}</span>` : ''}
+          ${v.note ? `<span class="nv-flag">${icon('info')}${v.note}</span>` : ''}
+        </div>
+        <ol class="nv-steps" data-steps aria-label="Visit progress">${STEPS.map((s, i) => `<li class="${i < step ? 'is-done' : i === step ? 'is-now' : ''}"><i></i><span>${s}</span></li>`).join('')}</ol>
+      </header>
 
-      <div class="nr-actions">
-        <button class="nr-action" data-act="call">${icon('phone')}<span>Call</span></button>
-        <a class="nr-action" href="${maps}" target="_blank" rel="noopener">${icon('pin')}<span>Directions</span></a>
-        <button class="nr-action" data-act="manager">${icon('message')}<span>Ask ${first(manager.name)}</span></button>
+      <div class="nv-grid">
+        <div class="nv-flow">
+          ${v.status === 'scheduled' ? scheduledMarkup(v) : v.status === 'active' ? activeMarkup(v) : doneMarkup(v)}
+        </div>
+        <aside class="nv-side" aria-label="Patient details">
+          <section class="nv-box">
+            <h3>Patient</h3>
+            <dl class="nv-dl">
+              <div><dt>Address</dt><dd>${v.address}</dd></div>
+              <div><dt>Phone</dt><dd class="num">${v.phone}</dd></div>
+              <div><dt>Last reading</dt><dd>${v.last}</dd></div>
+            </dl>
+          </section>
+          <section class="nv-box">
+            <h3>Conditions</h3>
+            <ul class="nv-tags">${v.conditions.map(c => `<li>${c}</li>`).join('')}</ul>
+            <h3>Medicines</h3>
+            <ul class="nv-meds">${v.meds.map(c => { const [n, ...r] = c.split(','); return `<li><b>${n}</b>${r.length ? `<span>${r.join(',').trim()}</span>` : ''}</li>`; }).join('')}</ul>
+          </section>
+        </aside>
       </div>
 
-      <section class="nr-card">
-        <h3>Why this visit</h3>
-        <p class="nr-reason">${v.reason}</p>
-        ${v.note ? `<p class="nr-note">${icon('info')}${v.note}</p>` : ''}
-        <dl class="nr-dl">
-          <div><dt>Address</dt><dd>${v.address}</dd></div>
-          <div><dt>Phone</dt><dd class="num">${v.phone}</dd></div>
-          <div><dt>Last reading</dt><dd>${v.last}</dd></div>
-        </dl>
-      </section>
-
-      <section class="nr-card">
-        <h3>Health summary</h3>
-        <div class="nr-two"><div><h4>Conditions</h4><ul>${v.conditions.map(c => `<li>${c}</li>`).join('')}</ul></div>
-        <div><h4>Medicines</h4><ul>${v.meds.map(c => `<li>${c}</li>`).join('')}</ul></div></div>
-      </section>
-
-      ${v.status === 'scheduled' ? `
-        <div class="nr-start">
-          <button class="nr-btn nr-btn--lg" data-act="start" ${state.day ? 'disabled' : ''}>${state.day ? 'Available on the day of the visit' : 'Start visit'}</button>
-          ${state.day ? '' : `<div class="nr-late"><span>Running late?</span><button data-act="late" data-m="15">15 min</button><button data-act="late" data-m="30">30 min</button></div>`}
-        </div>` : ''}
-
-      ${v.status === 'active' ? activeMarkup(v, tasksDone) : ''}
-      ${v.status === 'done' ? doneMarkup(v) : ''}
-    </div>`;
+      ${v.status !== 'done' ? `<footer class="nv-bar">
+        <p data-missing>${v.status === 'scheduled' ? (state.day ? 'You can start this visit on the day.' : `Leave by ${leaveBy(v.time, v.km)} to arrive on time.`) : ''}</p>
+        ${v.status === 'scheduled'
+          ? `<button class="nr-btn" data-act="start" ${state.day ? 'disabled' : ''}>Start visit</button>`
+          : `<button class="nr-btn" data-act="complete">Complete visit</button>`}
+      </footer>` : ''}
+    </article>`;
   if (v.status === 'active') wireVitals(v);
 }
 
-function activeMarkup(v, tasksDone) {
+function scheduledMarkup(v) {
+  return `<section class="nv-box">
+      <h3>Bring with you</h3>
+      <ul class="nv-kit">${v.kit.map(k => `<li>${icon('check')}${k}</li>`).join('')}</ul>
+    </section>
+    <section class="nv-box">
+      <h3>At the visit</h3>
+      <ol class="nv-plan">${v.tasks.map(t => `<li>${t}</li>`).join('')}</ol>
+      ${v.samples.length ? `<p class="nv-muted">Samples: ${v.samples.join(', ')}.</p>` : ''}
+    </section>
+    ${state.day ? '' : `<div class="nv-late"><span>Running late?</span><button data-act="late" data-m="15">15 min</button><button data-act="late" data-m="30">30 min</button></div>`}`;
+}
+
+function activeMarkup(v) {
+  const n = v.done.size;
   return `
-    <section class="nr-card">
-      <div class="nr-card__head"><h3>Checklist</h3><span class="num">${tasksDone} of ${v.tasks.length}</span></div>
-      <div class="nr-progress"><i style="width:${(tasksDone / v.tasks.length) * 100}%"></i></div>
-      <ul class="nr-tasks">${v.tasks.map((t, i) => `<li><label for="t-${v.id}-${i}"><input id="t-${v.id}-${i}" type="checkbox" data-task="${i}" ${v.done.has(i) ? 'checked' : ''}><span class="nr-check">${icon('check')}</span>${t}</label></li>`).join('')}</ul>
+    <section class="nv-box">
+      <div class="nv-head"><h3>Checklist</h3><span class="num" data-count>${n} of ${v.tasks.length}</span></div>
+      <ul class="nv-tasks">${v.tasks.map((t, i) => `<li><label for="t-${v.id}-${i}"><input id="t-${v.id}-${i}" type="checkbox" data-task="${i}" ${v.done.has(i) ? 'checked' : ''}><span class="nr-check">${icon('check')}</span><span>${t}</span></label></li>`).join('')}</ul>
     </section>
 
-    <section class="nr-card">
-      <div class="nr-card__head"><h3>Vitals</h3><span class="nr-muted">Limits set by the patient's doctor</span></div>
-      <div class="nr-vitals">${FIELDS.map(([k, label, unit, step]) => `
-        <label class="nr-vital" for="vt-${k}" data-vital="${k}">
-          <span>${label}</span>
-          <span class="nr-vital__in"><input id="vt-${k}" type="number" inputmode="decimal" step="${step}" data-v="${k}" value="${v.draft?.[k] ?? ''}"><em>${unit}</em></span>
-          <small data-flag>Range ${LIMITS[k][0]} to ${LIMITS[k][1]}</small>
+    <section class="nv-box">
+      <div class="nv-head"><h3>Readings</h3><span class="nv-muted">Checked against limits set by the doctor</span></div>
+      <div class="nv-vitals">${FIELDS.map(([k, label, unit, step]) => `
+        <label class="nv-vital" for="vt-${k}" data-vital="${k}">
+          <span class="nv-vital__label">${label}</span>
+          <span class="nv-vital__in"><input id="vt-${k}" type="number" inputmode="decimal" step="${step}" placeholder="–" data-v="${k}" value="${v.draft?.[k] ?? ''}"><em>${unit}</em></span>
+          <small data-flag>${LIMITS[k][0]} to ${LIMITS[k][1]}</small>
         </label>`).join('')}</div>
-      <div class="nr-escalate" data-escalate hidden>${icon('alert')}<div><b>Outside ${first(v.name)}'s limits</b><span>When you complete the visit, ${manager.name} is alerted straight away with these readings.</span></div></div>
+      <div class="nv-escalate" data-escalate hidden>${icon('alert')}<div><b>Outside ${first(v.name)}'s limits</b><span>${manager.name} is alerted with these readings when you complete the visit.</span></div></div>
     </section>
 
-    ${v.samples.length ? `<section class="nr-card">
+    ${v.samples.length ? `<section class="nv-box">
       <h3>Samples</h3>
-      <ul class="nr-samples">${v.samples.map((s, i) => `<li><span>${s}</span>${v.scanned?.[i] ? `<b class="num">${v.scanned[i]}</b>` : `<button class="nr-btn nr-btn--sm nr-btn--ghost" data-act="scan" data-i="${i}">${icon('sparkle')}Scan label</button>`}</li>`).join('')}</ul>
+      <ul class="nv-samples">${v.samples.map((s, i) => `<li><span>${s}</span>${v.scanned?.[i] ? `<b class="num">${icon('check')}${v.scanned[i]}</b>` : `<button class="nr-btn nr-btn--soft nr-btn--sm" data-act="scan" data-i="${i}">Scan label</button>`}</li>`).join('')}</ul>
     </section>` : ''}
 
-    <section class="nr-card">
-      <label class="nr-field" for="note-${v.id}"><span>Notes for the Health Manager (optional)</span><textarea id="note-${v.id}" rows="3" data-note placeholder="For example: patient reports mild dizziness in the mornings">${v.noteDraft || ''}</textarea></label>
-      <label class="nr-consent" for="c-${v.id}"><input id="c-${v.id}" type="checkbox" data-consent ${v.consent ? 'checked' : ''}><span class="nr-check">${icon('check')}</span>${first(v.name)} agreed to share these readings with their doctor</label>
-    </section>
-
-    <div class="nr-complete">
-      <button class="nr-btn nr-btn--lg" data-act="complete">Complete visit</button>
-      <p class="nr-missing" data-missing></p>
-    </div>`;
+    <section class="nv-box">
+      <label class="nv-field" for="note-${v.id}"><span>Note for ${first(manager.name)} (optional)</span><textarea id="note-${v.id}" rows="2" data-note placeholder="For example: mild dizziness in the mornings">${v.noteDraft || ''}</textarea></label>
+      <label class="nv-consent" for="c-${v.id}"><input id="c-${v.id}" type="checkbox" data-consent ${v.consent ? 'checked' : ''}><span class="nr-check">${icon('check')}</span><span>${first(v.name)} agreed to share these readings with the doctor</span></label>
+    </section>`;
 }
 
 function doneMarkup(v) {
   const rows = FIELDS.filter(([k]) => v.vitals?.[k] != null && v.vitals[k] !== '');
   const anyFlag = rows.some(([k]) => flag(k, v.vitals[k]) !== 'ok');
-  return `<section class="nr-card nr-card--done">
-    <div class="nr-card__head"><h3>Visit completed at ${v.completed}</h3>${icon('check')}</div>
-    ${rows.length ? `<table class="nr-table"><tbody>${rows.map(([k, label, unit]) => { const f = flag(k, v.vitals[k]); return `<tr><th>${label}</th><td class="num">${v.vitals[k]} ${unit}</td><td>${f === 'ok' ? '<span class="nr-pill nr-pill--ok">Normal</span>' : `<span class="nr-pill nr-pill--bad">${f === 'high' ? 'High' : 'Low'}</span>`}</td></tr>`; }).join('')}</tbody></table>` : ''}
-    ${v.scanned ? `<p class="nr-muted">Samples ${Object.values(v.scanned).join(', ')} handed to Shri Partner Lab.</p>` : ''}
-    <p class="nr-synced">${icon('sync')}Saved to ${first(v.name)}'s record and shared with ${manager.name}${anyFlag ? ', who was alerted about the readings outside limits' : ''}.</p>
+  return `<section class="nv-box nv-box--done">
+    <div class="nv-done-head"><span class="nv-done-tick">${icon('check')}</span><div><h3>Completed at ${v.completed}</h3><p>Saved to ${first(v.name)}'s record and shared with ${manager.name}${anyFlag ? ', who was alerted about readings outside limits' : ''}.</p></div></div>
+    ${rows.length ? `<div class="nv-results">${rows.map(([k, label, unit]) => { const f = flag(k, v.vitals[k]); return `<div class="nv-result ${f === 'ok' ? '' : 'is-flag'}"><span>${label}</span><b class="num">${v.vitals[k]}<small>${unit}</small></b><em>${f === 'ok' ? 'Normal' : f === 'high' ? 'High' : 'Low'}</em></div>`; }).join('')}</div>` : ''}
+    ${v.scanned ? `<p class="nv-muted">Samples ${Object.values(v.scanned).join(', ')} handed to Shri Partner Lab.</p>` : ''}
   </section>`;
 }
 
@@ -188,7 +218,7 @@ function wireVitals(v) {
       v.draft[k] = inp.value;
       const f = flag(k, val), wrap = inp.closest('[data-vital]'), small = wrap.querySelector('[data-flag]');
       wrap.dataset.state = f || '';
-      small.textContent = f === 'high' ? 'Above limit' : f === 'low' ? 'Below limit' : f === 'ok' ? 'Within limits' : `Range ${LIMITS[k][0]} to ${LIMITS[k][1]}`;
+      small.textContent = f === 'high' ? 'Above limit' : f === 'low' ? 'Below limit' : f === 'ok' ? 'Within limits' : `${LIMITS[k][0]} to ${LIMITS[k][1]}`;
       if (f === 'high' || f === 'low') abnormal = true;
     });
     box.querySelector('[data-escalate]').hidden = !abnormal;
@@ -201,14 +231,18 @@ function wireVitals(v) {
 
 function missing(v) {
   const need = [];
-  if (v.done.size < v.tasks.length) need.push(`${v.tasks.length - v.done.size} checklist ${v.tasks.length - v.done.size === 1 ? 'item' : 'items'}`);
-  if (!v.draft?.sys || !v.draft?.dia || !v.draft?.pulse) need.push('blood pressure and pulse');
+  const left = v.tasks.length - v.done.size;
+  if (left) need.push(`${left} checklist ${left === 1 ? 'item' : 'items'}`);
+  if (!v.draft?.sys || !v.draft?.dia || !v.draft?.pulse) need.push('BP and pulse');
   const unscanned = v.samples.length - Object.keys(v.scanned || {}).length;
   if (unscanned) need.push(`${unscanned} sample ${unscanned === 1 ? 'label' : 'labels'}`);
-  if (!v.consent) need.push('patient consent');
+  if (!v.consent) need.push('consent');
   const btn = $('[data-act="complete"]'), msg = $('[data-missing]');
   if (btn) btn.disabled = need.length > 0;
-  if (msg) msg.textContent = need.length ? `Still needed: ${need.join(', ')}.` : 'Ready to complete.';
+  if (msg) msg.innerHTML = need.length ? `Still needed: ${need.join(', ')}` : `<b>Ready to complete</b>`;
+  // keep the progress steps in sync with what has been entered
+  const step = stepOf(v);
+  document.querySelectorAll('[data-steps] li').forEach((li, i) => { li.classList.toggle('is-done', i < step); li.classList.toggle('is-now', i === step); });
 }
 
 /* ---------------- Events ---------------- */
@@ -216,8 +250,7 @@ function open(id) {
   state.open = id;
   renderList(); renderDetail();
   $('[data-shell]').classList.add('show-detail');
-  $('[data-detail]').scrollTop = 0;
-  if (matchMedia('(max-width: 860px)').matches) scrollTo({ top: 0 });
+  if (matchMedia('(max-width: 900px)').matches) scrollTo({ top: 0 });
 }
 
 document.addEventListener('click', e => {
@@ -229,6 +262,8 @@ document.addEventListener('click', e => {
     state.day = +dayBtn.dataset.day;
     document.querySelectorAll('[data-day]').forEach(b => { b.classList.toggle('is-on', b === dayBtn); b.setAttribute('aria-selected', b === dayBtn); });
     renderList();
+    const firstOpen = visits.find(v => v.day === state.day && v.status !== 'done');
+    if (firstOpen && matchMedia('(min-width: 901px)').matches) open(firstOpen.id);
     return;
   }
   const a = e.target.closest('[data-act]');
@@ -262,9 +297,7 @@ document.addEventListener('change', e => {
   if (e.target.matches('[data-task]')) {
     const i = +e.target.dataset.task;
     e.target.checked ? v.done.add(i) : v.done.delete(i);
-    const n = v.done.size;
-    document.querySelector('.nr-card__head .num').textContent = `${n} of ${v.tasks.length}`;
-    document.querySelector('.nr-progress i').style.width = `${(n / v.tasks.length) * 100}%`;
+    $('[data-count]').textContent = `${v.done.size} of ${v.tasks.length}`;
     missing(v);
   }
   if (e.target.matches('[data-consent]')) { v.consent = e.target.checked; missing(v); }
@@ -275,5 +308,5 @@ document.addEventListener('change', e => {
 });
 
 renderList();
-// Open the next visit straight away on wider screens so the detail pane is never empty in the demo
-if (matchMedia('(min-width: 861px)').matches) open('v2');
+// On wider screens open the next visit straight away so the detail pane is never empty
+if (matchMedia('(min-width: 901px)').matches) open('v2');
