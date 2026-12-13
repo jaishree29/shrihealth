@@ -1,0 +1,9 @@
+{
+  "name": "shri-health-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clickable patient-app prototype for Shri Healthcare (mock data).",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

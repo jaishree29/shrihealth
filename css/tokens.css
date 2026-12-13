@@ -1,0 +1,124 @@
+/* ============================================================
+   Shri Healthcare — design tokens
+   "Bronze & Peacock": logo gold for brand moments,
+   deep peacock for trust and action, stone for calm.
+   ============================================================ */
+:root {
+  /* Brand */
+  --gold-50:  #FBF7EE;
+  --gold-100: #F4ECDB;   /* Gold Mist — premium tints */
+  --gold-200: #E9D7B0;
+  --gold-300: #DCBF83;
+  --gold-500: #C49A45;   /* Nataraja Gold — sampled from logo */
+  --gold-600: #A9822F;
+  --gold-700: #8A6424;   /* Temple Bronze — gold that passes AA as text */
+  --gold-800: #6B4C1A;
+
+  --peacock-50:  #E8F1F0;
+  --peacock-100: #CFE2E0;
+  --peacock-300: #6FA29E;
+  --peacock-500: #1F6A65;
+  --peacock-700: #0F4C49; /* Peacock — primary action */
+  --peacock-900: #0A3533;
+
+  /* Neutrals */
+  --ink:       #1B1A17;  /* wordmark black, softened */
+  --ink-2:     #3A3834;
+  --slate:     #67645D;  /* secondary text, 5.6:1 on white */
+  --mute:      #9A968D;
+  --hairline:  #E5E2DA;
+  --stone:     #F2F2EE;  /* app background */
+  --stone-2:   #E9E8E2;
+  --card:      #FFFFFF;
+
+  /* Semantic */
+  --pulse:   #AE3A33;  --pulse-bg:   #FBECEA;
+  --leaf:    #2A7352;  --leaf-bg:    #E7F3EC;
+  --saffron: #975709;  --saffron-bg: #FCF0DF;
+  --sky:     #2D6A9F;  --sky-bg:     #E6EFF7;
+  --violet:  #5B4FA0;  --violet-bg:  #EEECF7;
+
+  /* Type */
+  /* Default pairing: New York (Apple's serif) titles + SF Pro text. See [data-font] below. */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-serif, "New York", "Source Serif 4", Georgia, serif;
+  --display-weight: 600;
+  --display-tracking: -.3px;
+
+  --t-hero: 34px;   /* large title */
+  --t-title: 22px;
+  --t-head: 17px;   /* iOS body/headline */
+  --t-body: 15px;
+  --t-sub: 13px;
+  --t-cap: 11.5px;
+
+  /* Shape */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* Space (4pt grid) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+  --gutter: 20px;
+
+  /* Elevation — warm-tinted, never flat grey */
+  --e-1: 0 1px 2px rgba(42, 33, 18, .05), 0 1px 1px rgba(42, 33, 18, .03);
+  --e-2: 0 6px 20px -8px rgba(42, 33, 18, .16), 0 2px 4px rgba(42, 33, 18, .04);
+  --e-3: 0 24px 60px -16px rgba(20, 30, 28, .35);
+
+  /* Motion — Apple's spring-like curves */
+  --ease-ios:    cubic-bezier(.32, .72, 0, 1);   /* push / sheet */
+  --ease-out:    cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.36, .64, 1); /* small overshoot */
+  --d-fast: 180ms;
+  --d-base: 320ms;
+  --d-push: 540ms;
+
+  /* Chrome */
+  --status-h: 54px;
+  --nav-h: 44px;
+  --tab-h: 84px;
+  --blur: saturate(180%) blur(20px);
+  --glass: rgba(246, 246, 242, .97);
+}
+
+/* Font pairings, switchable at runtime (js/fonts.js). "ny" and "sf" are Apple's own system
+   fonts in Safari; the others load from Google Fonts. */
+:root[data-font="sf"] {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Inter", sans-serif;
+  --display-weight: 700;
+  --display-tracking: -.6px;
+}
+:root[data-font="logo"] {
+  /* Closest licensed match to the logo wordmark */
+  --font-display: "Gilda Display", ui-serif, Georgia, serif;
+  --display-weight: 400;
+  --display-tracking: -.4px;
+}
+:root[data-font="fraunces"] {
+  --font-ui: "Manrope", -apple-system, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --display-weight: 500;
+  --display-tracking: -.5px;
+}
+:root[data-font="cormorant"] {
+  --font-ui: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --display-weight: 600;
+  --display-tracking: -.2px;
+  --t-hero: 38px; /* smaller x-height needs a larger size */
+}
+
+/* Brand colour variants for the Customize drawer. Each swaps the primary (action) ramp;
+   gold stays constant because it comes from the logo. White text passes AA on every 700. */
+:root[data-accent="navy"]      { --peacock-50: #EAF0F8; --peacock-100: #D3E0F0; --peacock-300: #7A9CC6; --peacock-500: #2B5A8E; --peacock-700: #17375E; --peacock-900: #0E2440; }
+:root[data-accent="aubergine"] { --peacock-50: #F3EDF4; --peacock-100: #E4D6E7; --peacock-300: #A783AE; --peacock-500: #6E3F78; --peacock-700: #4C2556; --peacock-900: #33173A; }
+:root[data-accent="forest"]    { --peacock-50: #EAF2EC; --peacock-100: #D2E4D7; --peacock-300: #7FA88B; --peacock-500: #2F6B45; --peacock-700: #1C4A2E; --peacock-900: #12321F; }
+:root[data-accent="charcoal"]  { --peacock-50: #EFEFEE; --peacock-100: #DEDDDA; --peacock-300: #9B988F; --peacock-500: #4A4843; --peacock-700: #2A2926; --peacock-900: #1A1917; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-fast: 1ms; --d-base: 1ms; --d-push: 1ms; }
+}

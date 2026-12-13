@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shri Healthcare Website</title>
+  <meta name="description" content="Shri Healthcare is a health membership with a dedicated Health Manager, partner hospitals, home visits and smartwatch monitoring.">
+  <link rel="icon" href="assets/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&family=Gilda+Display&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/boot.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/demobar.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="site">
+  <div class="site-nav-wrap">
+    <nav class="site-nav wrap" aria-label="Website">
+      <a class="site-logo" href="#top"><img src="assets/emblem.png" alt=""><span>Shri Healthcare</span></a>
+      <div class="site-nav__links">
+        <a href="#how">How it works</a><a href="#plans">Plans</a><a href="#hospitals">Hospitals</a><a href="#faq">FAQ</a>
+      </div>
+      <a class="s-btn s-btn--sm" href="#contact">Become a member</a>
+    </nav>
+  </div>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero wrap">
+      <div class="hero__copy">
+        <p class="hero__kicker"><span class="dot"></span>Now in Gurugram, Delhi and Noida</p>
+        <h1 class="hero__title">One person who looks after your health. All year.</h1>
+        <p class="hero__sub">Shri is a health membership. Your Health Manager books doctors at our partner hospitals, sends a nurse home when you need one, and watches the readings from your smartwatch, so you hear from us before something becomes a problem.</p>
+        <div class="hero__cta">
+          <a class="s-btn" href="#plans">See plans</a>
+          <a class="s-btn s-btn--ghost" href="#contact">Talk to a Health Manager</a>
+        </div>
+        <dl class="hero__facts">
+          <div><dt>Partner hospitals</dt><dd class="num" data-count-hosp>6</dd></div>
+          <div><dt>Reports in the app</dt><dd>Same day</dd></div>
+          <div><dt>Health Manager reply</dt><dd>Under 2 hrs</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero__visual" aria-hidden="true">
+        <div class="hv-phone">
+          <div class="hv-phone__screen">
+            <div class="hv-top"><img src="assets/emblem.png" alt=""><b>Shri Health</b><i></i></div>
+            <p class="hv-greet">Good morning, Arjun</p>
+            <div class="hv-card">
+              <span class="hv-live"><i></i>Live from Apple Watch</span>
+              <b class="hv-big num">7,842</b><small>steps today</small>
+              <div class="hv-bars" data-hv-bars></div>
+              <div class="hv-stats"><span><small>Heart</small><b>74</b></span><span><small>Sleep</small><b>7h 12m</b></span><span><small>Active</small><b>38m</b></span></div>
+            </div>
+            <div class="hv-row"><span class="hv-dot"></span><div><b>Higher resting heart rate</b><small>Meera will check in today</small></div></div>
+          </div>
+        </div>
+        <div class="hv-float hv-float--report"><span class="hv-ic">PDF</span><div><b>Lipid profile</b><small>Ready, 1 value slightly high</small></div></div>
+        <div class="hv-float hv-float--visit"><span class="hv-time"><b>7:30</b>AM</span><div><b>Home sample collection</b><small>Tomorrow, nurse confirmed</small></div></div>
+      </div>
+    </section>
+
+    <!-- Partner strip -->
+    <section class="strip">
+      <div class="wrap strip__inner">
+        <p>In partnership with</p>
+        <ul data-hosp-strip></ul>
+      </div>
+    </section>
+
+    <!-- How it works (a real sequence) -->
+    <section class="section wrap" id="how">
+      <h2 class="s-h2">How membership works</h2>
+      <ol class="steps">
+        <li><span class="steps__n">1</span><h3>Choose a plan and a hospital</h3><p>Pick the partner hospital closest to you. Your consultations and check-ups are booked there.</p></li>
+        <li><span class="steps__n">2</span><h3>Meet your Health Manager</h3><p>A trained care coordinator reviews your history, medicines and reports in a first call.</p></li>
+        <li><span class="steps__n">3</span><h3>Connect your watch</h3><p>Steps, heart rate and sleep sync through Apple Health or Health Connect. Most watches work.</p></li>
+        <li><span class="steps__n">4</span><h3>We take it from there</h3><p>Visits, reports, reminders and alerts are handled for you, in one app.</p></li>
+      </ol>
+    </section>
+
+    <!-- Features bento -->
+    <section class="section wrap">
+      <h2 class="s-h2">Everything in one app</h2>
+      <div class="bento">
+        <article class="bento__item bento__item--wide bento__item--dark">
+          <h3>Your watch, read by a person</h3>
+          <p>When a reading stays outside the limits your doctor set, your Health Manager gets an alert and calls you.</p>
+          <svg class="bento__chart" viewBox="0 0 320 90" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="22" width="320" height="44" fill="currentColor" opacity=".08"/><path d="M0 62 C30 60 40 64 60 58 S100 40 120 50 S160 70 180 44 S210 14 230 30 S270 52 290 44 S310 40 320 42" fill="none" stroke="var(--gold-300)" stroke-width="2.5"/></svg>
+        </article>
+        <article class="bento__item">
+          <h3>Lab reports, explained</h3>
+          <p>Partner labs upload straight to your record. Every value shows its normal range.</p>
+          <div class="mini-report"><span>LDL cholesterol</span><b>134</b><i style="--x:70%"></i></div>
+        </article>
+        <article class="bento__item">
+          <h3>Visits at home</h3>
+          <p>Book a nurse, a sample collection or a doctor in three taps.</p>
+          <div class="mini-slots"><span>7:30 AM</span><span class="on">9:00 AM</span><span>11:00 AM</span></div>
+        </article>
+        <article class="bento__item bento__item--wide">
+          <h3>A Health Manager, not a call centre</h3>
+          <p>The same person every time. They know your history, coordinate your doctors and handle the paperwork.</p>
+          <div class="mini-manager"><span class="mini-avatar">MI</span><div><b>Meera Iyer</b><small>Health Manager, available now</small></div><span class="mini-call">Call</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Plans -->
+    <section class="section section--tint" id="plans">
+      <div class="wrap">
+        <h2 class="s-h2">Plans</h2>
+        <p class="s-lead">Yearly membership for one person. Prices include GST. Pay online or at any partner hospital.</p>
+        <div class="plans" data-plans></div>
+      </div>
+    </section>
+
+    <!-- Hospitals -->
+    <section class="section wrap" id="hospitals">
+      <h2 class="s-h2">Partner hospitals</h2>
+      <p class="s-lead">Members choose one hospital at sign-up. Records move with you if you switch.</p>
+      <div class="hosp-grid" data-hosp-grid></div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section wrap" id="faq">
+      <h2 class="s-h2">Questions</h2>
+      <div class="faq-list">
+        <details><summary>Is Shri an insurance plan?</summary><p>No. Shri is a care membership. It covers consultations, home visits and tests listed in your plan, and works alongside any health insurance you already have.</p></details>
+        <details><summary>Which watches work?</summary><p>Any watch that syncs with Apple Health on iPhone or Health Connect on Android, including Apple Watch, Fitbit, Samsung, Noise and boAt.</p></details>
+        <details><summary>Who can see my health data?</summary><p>You, your Health Manager and the doctors you have appointments with. You can change sharing at any time in the app. Data is handled under India's DPDP Act.</p></details>
+        <details><summary>What happens in an emergency?</summary><p>Call 112 straight away. Shri is not an emergency service, but your Health Manager can help with what comes next.</p></details>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section wrap" id="contact">
+      <div class="contact">
+        <div class="contact__copy">
+          <h2 class="s-h2">Talk to a Health Manager</h2>
+          <p class="s-lead">Tell us a little about yourself and we will call within one working day to suggest a plan and a hospital.</p>
+          <ul class="contact__points"><li>No obligation, no sales scripts</li><li>Family members can join the call</li><li>Monday to Saturday, 8 AM to 8 PM</li></ul>
+        </div>
+        <form class="contact__form" data-enquiry novalidate>
+          <div class="f-row">
+            <label class="f-field" for="f-name"><span>Full name</span><input id="f-name" name="name" required autocomplete="name" placeholder="Arjun Khanna"></label>
+            <label class="f-field" for="f-phone"><span>Mobile number</span><input id="f-phone" name="phone" required inputmode="numeric" autocomplete="tel" placeholder="98110 42736"></label>
+          </div>
+          <label class="f-field" for="f-hosp"><span>Nearest hospital</span><select id="f-hosp" name="hospital" data-hosp-select></select></label>
+          <label class="f-field" for="f-msg"><span>What would you like help with? (optional)</span><textarea id="f-msg" name="message" rows="3" placeholder="For example: my father's blood pressure and regular check-ups"></textarea></label>
+          <p class="f-error" data-error hidden></p>
+          <button class="s-btn s-btn--block" type="submit">Request a call</button>
+          <p class="f-note">Demo form. Nothing is sent.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap site-foot__inner">
+      <div><a class="site-logo" href="#top"><img src="assets/emblem.png" alt=""><span>Shri Healthcare</span></a><p>Your Health, Our Priority.</p></div>
+      <nav aria-label="Footer"><a href="#how">How it works</a><a href="#plans">Plans</a><a href="#hospitals">Hospitals</a><a href="#contact">Contact</a><a href="#faq">Privacy policy</a><a href="#faq">Terms</a></nav>
+    </div>
+    <p class="wrap site-foot__fine">Website demo. Hospitals, people and figures shown are sample data.</p>
+  </footer>
+
+  <script type="module" src="js/site.js"></script>
+</body>
+</html>
